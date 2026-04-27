@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kalkulator Bonus SA</title>
+
+<style>
+body{
+  font-family:Segoe UI,Arial;
+  background:linear-gradient(135deg,#8e0e00,#1f1c18);
+  padding:20px;
+}
+.card{
+  max-width:520px;
+  margin:auto;
+  background:#fff;
+  padding:25px;
+  border-radius:14px;
+  box-shadow:0 15px 40px rgba(0,0,0,.25);
+}
+h2{text-align:center;color:#c62828}
+label{font-weight:600;margin-top:12px;display:block}
+input,select{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+button{
+  display:block;
+  margin:20px auto;
+  padding:12px 30px;
+  background:#c62828;
+  color:white;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+}
+.result{
+  margin-top:20px;
+  background:#f9f9f9;
+  padding:18px;
+  border-radius:12px;
+  border-left:6px solid #c62828;
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+<h2>Kalkulator Bonus SA</h2>
+
+<label>Nama</label>
+<select id="nama">
+<option value="">-- Pilih Nama --</option>
+</select>
+
+<label>Level IS</label>
+<select id="is">
+<option value="138000">IS 1</option>
+<option value="158000">IS 2</option>
+<option value="178000">IS 3</option>
+<option value="198000">IS 4</option>
+</select>
+
+<label>Hari Masuk</label>
+<input type="number" id="hari">
+
+<label>Total Volume (JUTA)</label>
+<input type="number" id="volume">
+
+<label>Nilai VAS (JUTA)</label>
+<input type="number" id="vas">
+
+<label>Nilai SAI (JUTA)</label>
+<input type="number" id="sai">
+
+<label>NL</label>
+<select id="nl">
+<option value="0">NO NL</option>
+<option value="0.10">NL 2 (10%)</option>
+<option value="0.20">NL 3 (20%)</option>
+<option value="0.30">NL 4 (30%)</option>
+</select>
+
+<button onclick="hitung()">Hitung</button>
+
+<div id="hasil" class="result" style="display:none"></div>
+</div>
+
+<script>
+// 🔐 KODE AKSES (ISI SENDIRI NANTI)
+const akses = {
+  // contoh:
+  // "Nama Kamu":"123456"
+};
+
+function rupiah(x){
+  return x.toLocaleString("id-ID");
+}
+
+function hitung(){
+  const nama = document.getElementById("nama").value;
+  const hari = +document.getElementById("hari").value;
+  const vol  = +document.getElementById("volume").value;
+  const vas  = +document.getElementById("vas").value;
+  const sai  = +document.getElementById("sai").value;
+  const isRate = +document.getElementById("is").value;
+  const nlRate = +document.getElementById("nl").value;
+
+  if(!nama || !hari || !vol){
+    alert("Lengkapi data dulu!");
+    return;
+  }
+
+  // 🔐 VALIDASI KODE AKSES
+  const kode = prompt("Masukkan kode akses untuk " + nama);
+  if(kode !== akses[nama]){
+    alert("Kode akses salah!");
+    return;
+  }
+
+  const gajiIS = isRate * hari;
+
+  // BONUS VAS
+  const bonusVAS = vas * 0.04 * 1_000_000;
+  let extraVAS = 0;
+  if(vas>=100) extraVAS=5_000_000;
+  else if(vas>=50) extraVAS=3_000_000;
+  else if(vas>=35) extraVAS=1_500_000;
+  else if(vas>=15) extraVAS=500_000;
+
+  // BONUS SAI
+  const bonusSAI = sai * 0.07 * 1_000_000;
+  let extraSAI = 0;
+  if(sai>=10) extraSAI=1_500_000;
+  else if(sai>=3.5) extraSAI=500_000;
+  else if(sai>=1.5) extraSAI=300_000;
+  else if(sai>=1) extraSAI=100_000;
+
+  const totalBonus = bonusVAS + extraVAS + bonusSAI + extraSAI;
+  const potNL = totalBonus * nlRate;
+  const totalTerima = gajiIS + totalBonus - potNL;
+
+  const hasil = document.getElementById("hasil");
+  hasil.style.display="block";
+  hasil.innerHTML = `
+<b>${nama}</b><br>
+📅 ${hari} Hari | 📊 ${rupiah(vol)} Juta
+<hr>
+💼 Bonus VAS: Rp ${rupiah(bonusVAS)}<br>
+➕ Extra VAS: Rp ${rupiah(extraVAS)}<br><br>
+💼 Bonus SAI: Rp ${rupiah(bonusSAI)}<br>
+➕ Extra SAI: Rp ${rupiah(extraSAI)}
+<hr>
+<b>Total Bonus:</b> Rp ${rupiah(totalBonus)}<br>
+<b>Potongan NL:</b> Rp ${rupiah(potNL)}<hr>
+<b>TOTAL TERIMA:</b> Rp ${rupiah(totalTerima)}
+`;
+}
+</script>
+</body>
+</html>
